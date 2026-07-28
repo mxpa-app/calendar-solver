@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#b77a3b">
+  <meta name="theme-color" content="#3b2518" media="(prefers-color-scheme: dark)">
+  <meta name="description" content="An offline solver for the wooden calendar packing puzzle.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Calendar Puzzle">
+  <meta property="og:description" content="A solution for every day.">
+  <meta property="og:url" content="https://mxpa-app.github.io/calendar-solver/">
+  <meta property="og:image" content="https://mxpa-app.github.io/calendar-solver/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="628">
+  <meta property="og:image:alt" content="A colorful wooden calendar puzzle beside the words Calendar Puzzle — A solution for every day.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Date Puzzle">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <title>Calendar Puzzle Solver</title>
+  <style>
+    :root{--wood1:#e9c78d;--wood2:#bf7d3d;--ink:#2a2119;--card:rgba(255,255,255,.86);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color-scheme:light dark}
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    body{margin:0;min-height:100svh;background:radial-gradient(circle at top,#fff6df 0,#dfb878 45%,#9a5f31 100%);color:var(--ink)}
+    main{max-width:760px;margin:auto;padding:max(18px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+    header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+    h1{font-size:clamp(1.35rem,5vw,2rem);margin:0;letter-spacing:-.035em}
+    .sub{font-size:.88rem;opacity:.72;margin-top:3px}
+    .iconbtn,.btn,select,input{border:0;border-radius:14px;font:inherit}
+    button{cursor:pointer;touch-action:manipulation}
+    button:disabled{cursor:wait;opacity:.68}
+    button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:3px;box-shadow:0 0 0 5px #382217}
+    .iconbtn{flex:0 0 44px;width:44px;height:44px;background:var(--card);box-shadow:0 5px 18px #59331533;font-size:1.25rem}
+    .panel{background:var(--card);backdrop-filter:blur(16px);border:1px solid #ffffff99;border-radius:22px;padding:12px;box-shadow:0 10px 35px #4a291d35}
+    .datebar{display:grid;grid-template-columns:44px 1fr 1fr 44px;gap:8px;align-items:center}
+    select,input{min-width:0;width:100%;height:46px;padding:0 12px;background:#fff;color:#231a14;font-weight:700;border:1px solid #9d744933}
+    .nav{height:46px;background:#fff;color:#372414;font-size:1.4rem;font-weight:800;box-shadow:inset 0 0 0 1px #9d744933}
+    .actions{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:9px}
+    .btn{min-height:44px;padding:8px;background:#fff;color:#352416;font-weight:750;box-shadow:inset 0 0 0 1px #9d744933}
+    .btn.primary{background:#302116;color:#fff;box-shadow:none}
+    #status{text-align:center;font-weight:750;margin:13px 0 9px;min-height:1.4em}
+    .board-shell{position:relative;padding:13px;border-radius:26px;background:linear-gradient(135deg,var(--wood1),var(--wood2));box-shadow:inset 0 2px 2px #fff8,inset 0 -4px 8px #5e351955,0 18px 35px #4b261c4d}
+    #board{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;padding:6px;border-radius:17px;background:#7f4e2a;box-shadow:inset 0 3px 9px #3e241bbb;overflow:hidden;user-select:none}
+    .cell{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:7px;font-size:clamp(11px,3.6vw,20px);font-weight:850;text-shadow:0 1px 1px #fff7;border:1px solid #2f1d1533;box-shadow:inset 0 2px 2px #fff8,inset 0 -3px 5px #2e170b33;transition:transform .25s ease,opacity .25s ease}
+    .cell.pop{animation:pop .32s ease both}
+    @keyframes pop{from{transform:scale(.72);opacity:0}to{transform:scale(1);opacity:1}}
+    .missing{visibility:hidden}.hole{background:#f6dfae;color:#2c1c10;border:2px dashed #503018;box-shadow:inset 0 2px 6px #80532655}.B{background:#1385c8;color:#fff;text-shadow:0 1px 1px #0007}.G{background:#83c83f}.P{background:#d51e75;color:#fff;text-shadow:0 1px 1px #0007}.Y{background:#f3df1d}.R{background:#d83425;color:#fff;text-shadow:0 1px 1px #0007}.V{background:#51287d;color:#fff;text-shadow:0 1px 1px #0007}.C{background:#25acd4;color:#fff;text-shadow:0 1px 1px #0007}.O{background:#f1aa18}
+    .piecekey{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin-top:13px}.chip{background:var(--card);border-radius:999px;padding:6px 9px;font-size:.8rem;font-weight:750;box-shadow:0 3px 10px #55301b25}.dot{display:inline-block;width:.72em;height:.72em;border-radius:3px;margin-right:5px;vertical-align:-.02em}
+    dialog{border:0;border-radius:22px;max-width:520px;width:calc(100% - 28px);padding:20px;background:#fff;color:#21170f;box-shadow:0 24px 70px #0008}dialog::backdrop{background:#27170faa;backdrop-filter:blur(5px)}dialog h2{margin-top:0}.steps{padding-left:20px;line-height:1.5}.close{width:100%;height:44px;margin-top:8px}
+    footer{text-align:center;margin-top:12px;font-size:.77rem;opacity:.68}
+    @media(prefers-color-scheme:dark){body{background:radial-gradient(circle at top,#5d3d26,#241710 75%);color:#f8ead8}.panel,.iconbtn,.chip{background:#f6e7d4e8;color:#2b1b10}.sub,footer{color:#f8ead8}.board-shell{filter:saturate(.9)}}
+    @media(prefers-reduced-motion:reduce){.cell{transition:none}.cell.pop{animation:none}}
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <div><h1>Calendar Puzzle</h1><div class="sub">Choose a date and rebuild the wooden puzzle.</div></div>
+    <button class="iconbtn" id="help" aria-label="Installation help">?</button>
+  </header>
+
+  <form class="panel" id="dateForm" novalidate>
+    <div class="datebar">
+      <button class="nav" id="prev" type="button" aria-label="Previous day">‹</button>
+      <select id="month" aria-label="Month"></select>
+      <input id="day" type="number" min="1" max="31" inputmode="numeric" pattern="[0-9]*" aria-label="Day">
+      <button class="nav" id="next" type="button" aria-label="Next day">›</button>
+    </div>
+    <div class="actions">
+      <button class="btn" id="today" type="button">Today</button>
+      <button class="btn" id="random" type="button">Random</button>
+      <button class="btn primary" id="solve" type="submit">Solve</button>
+    </div>
+  </form>
+
+  <div id="status" role="status" aria-live="polite"></div>
+  <div class="board-shell"><div id="board" role="img" aria-label="Puzzle solution"></div></div>
+  <div class="piecekey" id="legend"></div>
+  <footer>Runs offline after the first visit. The two wooden cells stay uncovered.</footer>
+</main>
+
+<dialog id="installDialog">
+  <h2>Add it to your iPhone</h2>
+  <ol class="steps">
+    <li>Open this page in <strong>Safari</strong>.</li>
+    <li>Tap the <strong>Share</strong> button.</li>
+    <li>Scroll down and tap <strong>Add to Home Screen</strong>.</li>
+    <li>Tap <strong>Add</strong>. It will open like a normal app.</li>
+  </ol>
+  <button class="btn primary close" id="closeHelp" type="button">Done</button>
+</dialog>
+<script>
+const widths=[6,6,7,7,7,7,3],board=new Set();for(let r=0;r<7;r++)for(let c=0;c<widths[r];c++)board.add(`${r},${c}`);
+const monthNames=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],months={};monthNames.forEach((m,i)=>months[m]=[Math.floor(i/6),i%6]);
+const days={};for(let d=1;d<=31;d++)days[d]=[2+Math.floor((d-1)/7),(d-1)%7];
+const pieces={B:[[0,0],[0,1],[1,1],[1,2],[1,3]],G:[[0,0],[0,1],[0,2],[0,3],[1,3]],P:[[0,0],[1,0],[1,1],[1,2],[2,2]],Y:[[0,0],[0,1],[0,2],[0,3],[1,1]],R:[[0,0],[1,0],[1,1],[1,2],[0,2]],V:[[0,0],[0,1],[0,2],[1,0],[2,0]],C:[[0,0],[0,1],[0,2],[1,0],[1,1]],O:[[0,0],[0,1],[0,2],[1,0],[1,1],[1,2]]};
+const names={B:"Blue",G:"Green",P:"Pink",Y:"Yellow",R:"Red",V:"Violet",C:"Cyan",O:"Orange"};
+function norm(s){const a=Math.min(...s.map(p=>p[0])),b=Math.min(...s.map(p=>p[1]));return s.map(([r,c])=>[r-a,c-b]).sort((x,y)=>x[0]-y[0]||x[1]-y[1])}
+function shapeKey(s){return norm(s).map(p=>p.join(",")).join(";")}
+function orientations(s){const out=new Map();for(const f of[false,true]){let q=s.map(([r,c])=>[r,f?-c:c]);for(let i=0;i<4;i++){const n=norm(q);out.set(shapeKey(n),n);q=q.map(([r,c])=>[c,-r])}}return[...out.values()]}
+function placements(shape,target){const out=new Map();for(const v of orientations(shape)){const h=Math.max(...v.map(p=>p[0]))+1,w=Math.max(...v.map(p=>p[1]))+1;for(let dr=0;dr<8-h;dr++)for(let dc=0;dc<8-w;dc++){const p=v.map(([r,c])=>[r+dr,c+dc]);if(p.every(([r,c])=>target.has(`${r},${c}`)))out.set(p.map(x=>x.join(",")).sort().join(";"),p)}}return[...out.values()]}
+const boardCells=[...board],cellIndex=new Map(boardCells.map((cell,index)=>[cell,index])),pieceNames=Object.keys(pieces);
+function maskForCells(cells){let lo=0,hi=0;for(const[r,c]of cells){const index=cellIndex.get(`${r},${c}`);if(index<32)lo|=1<<index;else hi|=1<<(index-32)}return{lo,hi}}
+const placementCatalog=pieceNames.map(name=>placements(pieces[name],board).map(cells=>({...maskForCells(cells),cells})));
+const placementsByCell=placementCatalog.map(piecePlacements=>{const byCell=Array.from({length:boardCells.length},()=>[]);for(const placement of piecePlacements)for(const cell of placement.cells)byCell[cellIndex.get(cell.join(","))].push(placement);return byCell});
+const solutionCache=new Map();
+function solveDate(month,day){
+  const cacheKey=`${month}-${day}`;
+  if(solutionCache.has(cacheKey))return solutionCache.get(cacheKey);
+  const holes=new Set([months[month].join(","),days[day].join(",")]);
+  const holeCells=new Set([...holes].map(cell=>cellIndex.get(cell)));
+  const holeMask=maskForCells([...holes].map(cell=>cell.split(",").map(Number)));
+  const chosen={};
+  function search(remaining,occupiedLo,occupiedHi){
+    if(!remaining)return{...chosen};
+    let best=null;
+    for(let cell=0;cell<boardCells.length;cell++){
+      const occupied=cell<32?occupiedLo&(1<<cell):occupiedHi&(1<<(cell-32));
+      if(holeCells.has(cell)||occupied)continue;
+      const options=[];
+      for(let piece=0;piece<pieceNames.length;piece++){
+        if(!(remaining&(1<<piece)))continue;
+        for(const placement of placementsByCell[piece][cell]){
+          const overlaps=placement.lo&occupiedLo||placement.hi&occupiedHi;
+          const coversHole=placement.lo&holeMask.lo||placement.hi&holeMask.hi;
+          if(!overlaps&&!coversHole)options.push([piece,placement]);
+        }
+      }
+      if(!options.length)return null;
+      if(best===null||options.length<best.length)best=options;
+      if(best.length===1)break;
+    }
+    for(const[piece,placement]of best){
+      const name=pieceNames[piece];
+      chosen[name]=placement.cells;
+      const answer=search(remaining&~(1<<piece),occupiedLo|placement.lo,occupiedHi|placement.hi);
+      if(answer)return answer;
+      delete chosen[name];
+    }
+    return null;
+  }
+  const result={solution:search((1<<pieceNames.length)-1,0,0),holes};
+  solutionCache.set(cacheKey,result);
+  return result;
+}
+function labelAt(r,c){for(const[m,p]of Object.entries(months))if(p[0]===r&&p[1]===c)return m;for(const[d,p]of Object.entries(days))if(p[0]===r&&p[1]===c)return d;return""}
+function render(solution,holes,dateLabel){const owner={};for(const[n,cells]of Object.entries(solution))for(const[r,c]of cells)owner[`${r},${c}`]=n;const el=document.querySelector("#board");el.innerHTML="";el.setAttribute("aria-label",`Solved puzzle board for ${dateLabel}`);let delay=0;for(let r=0;r<7;r++)for(let c=0;c<7;c++){const d=document.createElement("div"),k=`${r},${c}`;d.setAttribute("aria-hidden","true");if(!board.has(k))d.className="cell missing";else if(holes.has(k)){d.className="cell hole pop";d.textContent=labelAt(r,c)}else{d.className=`cell ${owner[k]} pop`;d.textContent=labelAt(r,c)}d.style.animationDelay=`${delay++*7}ms`;el.appendChild(d)}}
+const CALENDAR_YEAR=2024,STORAGE_KEY="calendarPuzzleDate";
+const monthLabels=["January","February","March","April","May","June","July","August","September","October","November","December"];
+const monthEl=document.querySelector("#month"),dayEl=document.querySelector("#day"),statusEl=document.querySelector("#status"),formEl=document.querySelector("#dateForm"),solveEl=document.querySelector("#solve");
+monthNames.forEach((month,index)=>monthEl.add(new Option(monthLabels[index],month)));
+function daysInMonth(month){return new Date(CALENDAR_YEAR,monthNames.indexOf(month)+1,0).getDate()}
+function validDate(month,day){return Number.isInteger(day)&&day>=1&&day<=daysInMonth(month)}
+function syncDayLimit(clamp=false){const max=daysInMonth(monthEl.value);dayEl.max=max;if(clamp&&Number(dayEl.value)>max)dayEl.value=max}
+function setDate(date){monthEl.value=monthNames[date.getMonth()];dayEl.value=date.getDate();syncDayLimit()}
+function currentDate(){const index=monthNames.indexOf(monthEl.value),max=daysInMonth(monthEl.value),value=Number(dayEl.value);const day=Number.isFinite(value)?Math.min(max,Math.max(1,value)):1;return new Date(CALENDAR_YEAR,index,day)}
+function readSavedDate(){try{return localStorage.getItem(STORAGE_KEY)}catch{return null}}
+function saveDate(month,day){try{localStorage.setItem(STORAGE_KEY,`${monthNames.indexOf(month)}-${day}`)}catch{}}
+function moveDate(offset){const date=currentDate();date.setDate(date.getDate()+offset);setDate(date);doSolve()}
+let solveTimer;
+function doSolve(){
+  window.clearTimeout(solveTimer);
+  const month=monthEl.value,day=Number(dayEl.value);
+  if(!validDate(month,day)){formEl.removeAttribute("aria-busy");solveEl.disabled=false;statusEl.textContent="Enter a valid day for this month.";dayEl.focus();return}
+  const dateLabel=`${monthLabels[monthNames.indexOf(month)]} ${day}`;
+  formEl.setAttribute("aria-busy","true");
+  solveEl.disabled=true;
+  statusEl.textContent="Finding a solution…";
+  saveDate(month,day);
+  solveTimer=window.setTimeout(()=>{
+    try{
+      const result=solveDate(month,day);
+      if(result.solution){render(result.solution,result.holes,dateLabel);statusEl.textContent=`Solution for ${dateLabel}`}
+      else statusEl.textContent="No solution found for this date.";
+    }catch(error){
+      console.error(error);
+      statusEl.textContent="The puzzle could not be solved. Please try again.";
+    }finally{
+      formEl.removeAttribute("aria-busy");
+      solveEl.disabled=false;
+    }
+  },16);
+}
+formEl.addEventListener("submit",event=>{event.preventDefault();doSolve()});
+document.querySelector("#today").addEventListener("click",()=>{setDate(new Date());doSolve()});
+document.querySelector("#random").addEventListener("click",()=>{setDate(new Date(CALENDAR_YEAR,0,1+Math.floor(Math.random()*366)));doSolve()});
+document.querySelector("#prev").addEventListener("click",()=>moveDate(-1));
+document.querySelector("#next").addEventListener("click",()=>moveDate(1));
+monthEl.addEventListener("change",()=>{syncDayLimit(true);doSolve()});
+dayEl.addEventListener("change",doSolve);
+const saved=readSavedDate(),savedParts=saved?saved.split("-").map(Number):[];
+if(savedParts.length===2&&savedParts[0]>=0&&savedParts[0]<12&&validDate(monthNames[savedParts[0]],savedParts[1]))setDate(new Date(CALENDAR_YEAR,savedParts[0],savedParts[1]));
+else setDate(new Date());
+doSolve();
+const legend=document.querySelector("#legend");for(const[n,label]of Object.entries(names)){const e=document.createElement("span");e.className="chip";e.innerHTML=`<i class="dot ${n}"></i>${label}`;legend.appendChild(e)}
+const dlg=document.querySelector("#installDialog");document.querySelector("#help").addEventListener("click",()=>dlg.showModal());document.querySelector("#closeHelp").addEventListener("click",()=>dlg.close());dlg.addEventListener("click",event=>{if(event.target===dlg)dlg.close()});
+if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(error=>console.warn("Offline mode could not be enabled.",error)));
+</script>
+</body>
+</html>
